@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Lista de invitados · Ariana Yadira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;600&family=Cinzel:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ivory:#fbf7ea;--ink:#3b3a2f;--soft:#6b6656;--gold:#c9a043;--gold-d:#94681d;--green:#3a5733;--red:#9a3b32;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#2c5a4b,#0f2a22 70%);font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;color:var(--ink);padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:760px;margin:0 auto}
+header{text-align:center;color:#f3ecd6;margin-bottom:18px}
+header img{width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #f3d98a,0 0 0 5px #a87b24}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.6rem;margin:6px 0 0;color:#f0d27a}
+header p{margin:0;opacity:.85;font-size:1rem}
+.card{background:var(--ivory);border-radius:14px;padding:20px 18px;box-shadow:0 0 0 2px #e8d394,0 14px 30px rgba(0,0,0,.35);margin-bottom:16px}
+h2{font-family:'Cinzel',serif;font-weight:500;font-size:.95rem;letter-spacing:.12em;color:var(--gold-d);margin:0 0 12px}
+label{display:block;font-size:.95rem;color:var(--soft);margin-bottom:4px}
+input{width:100%;font:inherit;font-size:1.05rem;padding:11px 12px;border:1px solid #d9c58a;border-radius:8px;background:#fff;color:var(--ink)}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border:0;border-radius:30px;cursor:pointer;font-family:'Cinzel',serif;font-size:.82rem;letter-spacing:.06em;color:#fff;background:linear-gradient(180deg,#e9cc78,#b98a2e);box-shadow:0 5px 12px rgba(80,50,0,.25)}
+.btn.ghost{background:#fff;color:var(--gold-d);box-shadow:0 0 0 1px var(--gold)}
+.btn:disabled{opacity:.6;cursor:wait}
+.full{width:100%;margin-top:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.actions .btn{flex:1 1 140px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats div{background:#fff;border:1px solid #eadfbf;border-radius:10px;padding:10px 4px;text-align:center}
+.stats b{display:block;font-family:'Cinzel',serif;font-size:1.6rem;color:var(--green)}
+.stats .no b{color:var(--red)}
+.stats small{color:var(--soft);font-size:.8rem}
+.updated{font-size:.85rem;color:var(--soft);text-align:center;margin:10px 0 0}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--gold);background:#fff;color:var(--gold-d);border-radius:20px;padding:7px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#5c7c51;border-color:#5c7c51;color:#fff}
+.search{margin-bottom:10px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:1rem;min-width:520px}
+th{font-family:'Cinzel',serif;font-weight:500;font-size:.72rem;letter-spacing:.08em;color:var(--gold-d);text-align:left;padding:8px 6px;border-bottom:1px solid #e3d3a4;white-space:nowrap}
+td{padding:9px 6px;border-bottom:1px solid #efe4c4;vertical-align:top}
+td small{display:block;color:var(--soft);font-size:.82rem}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.85rem;font-weight:600;white-space:nowrap}
+.pill.si{background:#e2ecd9;color:var(--green)}
+.pill.no{background:#f4dcd8;color:var(--red)}
+.num{text-align:center;font-family:'Cinzel',serif}
+.msg{font-style:italic;color:var(--soft)}
+.empty{color:var(--soft);text-align:center;margin:10px 0}
+.wishes{display:grid;gap:10px}
+.wishes article{background:#fff;border-left:3px solid var(--gold);padding:10px 12px;border-radius:4px}
+.wishes b{font-family:'Great Vibes',cursive;font-weight:400;font-size:1.5rem;color:var(--gold-d)}
+.wishes small{color:var(--soft);font-size:.8rem;margin-left:6px}
+.wishes p{margin:4px 0 0}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;transition:.3s;background:#24402f;color:#fff;padding:10px 18px;border-radius:24px;font-size:.95rem;box-shadow:0 0 0 1px var(--gold);z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="img/sapo-medallon.webp" alt="">
+    <h1>Ariana Yadira</h1>
+    <p>Lista de confirmaciones</p>
+  </header>
+
+  <section class="card" id="setup" hidden>
+    <h2>FALTA CONECTAR LA HOJA</h2>
+    <p>Esta lista se llenará cuando la invitación esté conectada a la hoja de Google. Sigue la guía <b>google-sheets/INSTRUCCIONES.md</b> y pásale a Claude la URL que termina en <b>/exec</b>.</p>
+  </section>
+
+  <section class="card" id="login" hidden>
+    <h2>ACCESO</h2>
+    <form id="loginForm">
+      <label for="key">Clave</label>
+      <input id="key" type="password" autocomplete="current-password" required>
+      <button class="btn full" type="submit" id="enter">VER LISTA</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <div class="stats">
+        <div><b id="stYes">0</b><small>confirmaron</small></div>
+        <div><b id="stPeople">0</b><small>personas</small></div>
+        <div class="no"><b id="stNo">0</b><small>no asisten</small></div>
+        <div><b id="stWish">0</b><small>deseos</small></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="txt" type="button">⬇ TXT</button>
+        <button class="btn" id="xlsx" type="button">⬇ EXCEL</button>
+        <button class="btn ghost" id="refresh" type="button">ACTUALIZAR</button>
+      </div>
+      <p class="updated" id="updated"></p>
+    </section>
+
+    <section class="card">
+      <h2>CONFIRMACIONES</h2>
+      <div class="tabs" role="group" aria-label="Filtrar">
+        <button type="button" data-f="all" aria-pressed="true">Todos</button>
+        <button type="button" data-f="si" aria-pressed="false">Asisten</button>
+        <button type="button" data-f="no" aria-pressed="false">No asisten</button>
+      </div>
+      <input class="search" id="q" type="search" placeholder="Buscar por nombre…" aria-label="Buscar por nombre">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nombre</th><th>¿Asiste?</th><th class="num">Personas</th><th>Teléfono</th><th>Mensaje</th><th>Fecha</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="noRows" hidden>Todavía no hay confirmaciones.</p>
+    </section>
+
+    <section class="card">
+      <h2>BUZÓN DE DESEOS</h2>
+      <div class="wishes" id="wishes"></div>
+      <p class="empty" id="noWishes" hidden>Todavía no hay deseos.</p>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+// La misma URL de Apps Script que usa la invitación (CONFIG.hoja).
+const HOJA = "";
+
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try { const v = sessionStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+  set(k, v){ try { sessionStorage.setItem(k, v); } catch {} }
+};
+function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2200); }
+
+let clave = "", data = null, filter = "all", timer = null;
+
+// Columnas de "Confirmaciones": Fecha, Invitado (enlace), Pases asignados, Nombre, ¿Asiste?, Personas, Teléfono, Mensaje
+function parse(raw){
+  const conf = (raw["Confirmaciones"] || []).slice(1).map(r => ({
+    fecha: r[0] || "", invitado: r[1] || "", pases: r[2] || "", nombre: r[3] || "",
+    asiste: r[4] === "Sí", personas: parseInt(r[5], 10) || 0, telefono: r[6] || "", mensaje: r[7] || ""
+  })).reverse();
+  const deseos = (raw["Deseos"] || []).slice(1).map(r => ({ fecha: r[0] || "", nombre: r[1] || "", mensaje: r[2] || "" })).reverse();
+  return { conf, deseos, raw };
+}
+
+async function load(showToast){
+  const b = $("#refresh"); b.disabled = true;
+  try {
+    const r = await fetch(HOJA + "?clave=" + encodeURIComponent(clave) + "&t=" + Date.now());
+    const j = await r.json();
+    if (!j.ok) {
+      if (j.error === "clave") { toast("Clave incorrecta"); logout(); return false; }
+      toast("No se pudo leer la hoja"); return false;
+    }
+    data = parse(j.data); render();
+    $("#updated").textContent = "Actualizado: " + new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }) + " · se actualiza cada minuto";
+    if (showToast) toast("Lista actualizada");
+    return true;
+  } catch (e) { toast("Sin conexión con la hoja"); return false; }
+  finally { b.disabled = false; }
+}
+
+function render(){
+  const { conf, deseos } = data;
+  const yes = conf.filter(c => c.asiste), no = conf.filter(c => !c.asiste);
+  $("#stYes").textContent = yes.length;
+  $("#stPeople").textContent = yes.reduce((a, c) => a + c.personas, 0);
+  $("#stNo").textContent = no.length;
+  $("#stWish").textContent = deseos.length;
+
+  const q = $("#q").value.trim().toLowerCase();
+  const shown = conf.filter(c => (filter === "all" || (filter === "si") === c.asiste) &&
+    (!q || (c.nombre + " " + c.invitado).toLowerCase().includes(q)));
+  const tb = $("#rows"); tb.innerHTML = "";
+  shown.forEach(c => {
+    const tr = document.createElement("tr");
+    const td = (cls) => { const d = document.createElement("td"); if (cls) d.className = cls; tr.appendChild(d); return d; };
+    const n = td(); n.textContent = c.nombre;
+    if (c.invitado && c.invitado !== c.nombre) { const s = document.createElement("small"); s.textContent = c.invitado + (c.pases ? " · " + c.pases + " pase(s)" : ""); n.appendChild(s); }
+    else if (c.pases) { const s = document.createElement("small"); s.textContent = c.pases + " pase(s)"; n.appendChild(s); }
+    const a = td(); const p = document.createElement("span"); p.className = "pill " + (c.asiste ? "si" : "no"); p.textContent = c.asiste ? "Sí" : "No"; a.appendChild(p);
+    td("num").textContent = c.asiste ? c.personas : "—";
+    td().textContent = c.telefono || "—";
+    td("msg").textContent = c.mensaje || "";
+    const f = td(); f.textContent = c.fecha; f.style.whiteSpace = "nowrap";
+    tb.appendChild(tr);
+  });
+  $("#noRows").hidden = shown.length > 0;
+  $("#noRows").textContent = conf.length ? "No hay resultados con ese filtro." : "Todavía no hay confirmaciones.";
+
+  const w = $("#wishes"); w.innerHTML = "";
+  deseos.forEach(d => {
+    const el = document.createElement("article");
+    const b = document.createElement("b"); b.textContent = d.nombre;
+    const s = document.createElement("small"); s.textContent = d.fecha;
+    const p = document.createElement("p"); p.textContent = d.mensaje;
+    el.append(b, s, p); w.appendChild(el);
+  });
+  $("#noWishes").hidden = deseos.length > 0;
+}
+
+function download(name, blob){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+function toTxt(){
+  const { conf, deseos } = data;
+  const yes = conf.filter(c => c.asiste), no = conf.filter(c => !c.asiste);
+  const L = [];
+  L.push("CONFIRMACIONES · 15 AÑOS DE ARIANA YADIRA");
+  L.push("Sábado 19 de diciembre de 2026 · 3:00 p. m. · Shumag Chic");
+  L.push("Generado: " + new Date().toLocaleString("es-PE"));
+  L.push("");
+  L.push(`Asisten: ${yes.length} respuestas · ${yes.reduce((a, c) => a + c.personas, 0)} personas`);
+  L.push(`No asisten: ${no.length}`);
+  L.push("=".repeat(60));
+  L.push("");
+  L.push("ASISTEN");
+  L.push("-".repeat(60));
+  yes.slice().reverse().forEach((c, i) => {
+    L.push(`${i + 1}. ${c.nombre} — ${c.personas} persona(s)`);
+    if (c.invitado && c.invitado !== c.nombre) L.push(`   Invitación: ${c.invitado}${c.pases ? " (" + c.pases + " pases)" : ""}`);
+    if (c.telefono) L.push(`   Teléfono: ${c.telefono}`);
+    if (c.mensaje) L.push(`   Mensaje: "${c.mensaje}"`);
+    L.push(`   Fecha: ${c.fecha}`);
+  });
+  if (!yes.length) L.push("(ninguno todavía)");
+  L.push("");
+  L.push("NO ASISTEN");
+  L.push("-".repeat(60));
+  no.slice().reverse().forEach((c, i) => {
+    L.push(`${i + 1}. ${c.nombre}${c.mensaje ? ` — "${c.mensaje}"` : ""}  (${c.fecha})`);
+  });
+  if (!no.length) L.push("(ninguno)");
+  L.push("");
+  L.push("BUZÓN DE DESEOS");
+  L.push("-".repeat(60));
+  deseos.slice().reverse().forEach(d => { L.push(`${d.nombre} (${d.fecha}):`); L.push(`   "${d.mensaje}"`); });
+  if (!deseos.length) L.push("(ninguno)");
+  // BOM para que el Bloc de notas muestre bien las tildes
+  return new Blob(["﻿" + L.join("\r\n")], { type: "text/plain;charset=utf-8" });
+}
+
+function toXlsx(){
+  const { conf, deseos, raw } = data;
+  const yes = conf.filter(c => c.asiste), no = conf.filter(c => !c.asiste);
+  const wb = XLSX.utils.book_new();
+  const add = (name, aoa, widths) => {
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = widths.map(w => ({ wch: w }));
+    if (aoa.length > 1) ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: aoa[0].length - 1 } }) };
+    XLSX.utils.book_append_sheet(wb, ws, name);
+  };
+  add("Resumen", [["15 años de Ariana Yadira", ""], ["Generado", new Date().toLocaleString("es-PE")], [], ["Confirmaron que asisten", yes.length], ["Total de personas", yes.reduce((a, c) => a + c.personas, 0)], ["No asisten", no.length], ["Deseos recibidos", deseos.length]], [32, 22]);
+  add("Confirmaciones", raw["Confirmaciones"] || [[]], [18, 26, 10, 26, 10, 10, 16, 40]);
+  add("Deseos", raw["Deseos"] || [[]], [18, 26, 60]);
+  XLSX.writeFile(wb, "Confirmaciones-Ariana-Yadira.xlsx");
+}
+
+function logout(){ clave = ""; store.set("clave", ""); clearInterval(timer); $("#app").hidden = true; $("#login").hidden = false; }
+async function enter(k){
+  clave = k; const b = $("#enter"); b.disabled = true; b.textContent = "ENTRANDO…";
+  const ok = await load(false);
+  b.disabled = false; b.textContent = "VER LISTA";
+  if (!ok) return;
+  store.set("clave", k); $("#login").hidden = true; $("#app").hidden = false;
+  clearInterval(timer); timer = setInterval(() => load(false), 60000);
+}
+
+if (!HOJA) { $("#setup").hidden = false; }
+else {
+  $("#login").hidden = false;
+  const saved = store.get("clave", ""); if (saved) enter(saved);
+  $("#loginForm").addEventListener("submit", e => { e.preventDefault(); const k = $("#key").value.trim(); if (k) enter(k); });
+  $("#refresh").addEventListener("click", () => load(true));
+  $("#txt").addEventListener("click", () => { download("Confirmaciones-Ariana-Yadira.txt", toTxt()); toast("TXT descargado ✔"); });
+  $("#xlsx").addEventListener("click", () => { toXlsx(); toast("Excel descargado ✔"); });
+  $("#q").addEventListener("input", render);
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+    filter = b.dataset.f; document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x === b)); render();
+  }));
+}
+</script>
+</body>
+</html>
