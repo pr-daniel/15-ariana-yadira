@@ -326,6 +326,27 @@ img.swag{display:block;width:100%;height:auto;padding:0 10px;margin-bottom:-10px
 .rsvp img.swag{margin-bottom:10px;position:relative;z-index:2}
 .lanterns .lt{width:46px;height:auto}
 .bye .lt{width:52px;height:auto;filter:drop-shadow(0 0 14px rgba(255,190,80,.55))}
+
+/* ===== Formulario de confirmación ===== */
+.rsvp-form{display:grid;gap:8px;text-align:left;max-width:340px;margin:16px auto 0}
+.rsvp-form[hidden],.rsvp-done[hidden],#peopleRow[hidden],#rsvpBtn[hidden]{display:none}
+.rsvp-form label{font-size:.95rem;color:var(--ink-soft)}
+.rsvp-form input,.rsvp-form select,.rsvp-form textarea{width:100%;font:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid #d9c58a;border-radius:8px;background:#fffef8;color:var(--ink)}
+.rsvp-form input:focus,.rsvp-form select:focus,.rsvp-form textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.rsvp-form textarea{min-height:80px;resize:vertical}
+#peopleRow{display:grid;gap:6px}
+.choice{border:0;padding:0;margin:6px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice legend{font-size:.95rem;color:var(--ink-soft);margin-bottom:6px;padding:0}
+.choice label{cursor:pointer;position:relative}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:8px;border:1px solid var(--gold);border-radius:10px;background:#fff;font-size:1rem;color:var(--ink);transition:.2s}
+.choice input:checked+span{background:linear-gradient(180deg,#7a9a6b,#5c7c51);color:#fff;border-color:#5c7c51}
+.choice input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.rsvp-form .btn{justify-self:center}
+.rsvp-form .btn:disabled{opacity:.7;cursor:wait}
+.rsvp-done{margin:18px auto 0;max-width:340px;padding:18px;border:1px solid var(--gold);border-radius:12px;background:rgba(255,255,255,.75)}
+.rsvp-done h3{font-family:var(--script);font-weight:400;font-size:2.4rem;color:var(--gold-d);margin:0;line-height:1.1}
+.text-link{background:none;border:0;color:var(--gold-d);text-decoration:underline;font:inherit;font-size:.95rem;cursor:pointer;margin-top:8px;padding:8px}
 @media(max-width:380px){.princess-side{width:92px}.princess-side.left{left:-24px}.princess-side.right{right:-24px}}
 /* Adornos fotorealistas con transparencia. */
 .card img.photo.bow{width:138px;top:-75px}
@@ -752,6 +773,29 @@ img.photo.rose.r2{transform:scaleX(-1)}
       <p class="lead">Por favor, confírmame tu asistencia antes del <b>19 de diciembre</b>.</p>
       <div class="pass" id="pass">Pase para <b id="passN">(&nbsp;&nbsp;&nbsp;)</b> invitados adultos</div><br>
       <a class="btn" id="rsvpBtn" target="_blank" rel="noopener">CONFIRMAR AQUÍ</a>
+      <form class="rsvp-form" id="rsvpForm" hidden novalidate>
+        <label for="rName">Tu nombre</label>
+        <input id="rName" required maxlength="80" autocomplete="name">
+        <fieldset class="choice">
+          <legend>¿Asistirás?</legend>
+          <label><input type="radio" name="asiste" value="si" checked><span>Sí, asistiré 💚</span></label>
+          <label><input type="radio" name="asiste" value="no"><span>No podré asistir</span></label>
+        </fieldset>
+        <div id="peopleRow">
+          <label for="rPeople">¿Cuántas personas asistirán?</label>
+          <select id="rPeople"></select>
+        </div>
+        <label for="rPhone">Teléfono (opcional)</label>
+        <input id="rPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel">
+        <label for="rMsg">Mensaje para Ariana (opcional)</label>
+        <textarea id="rMsg" maxlength="300"></textarea>
+        <button class="btn" type="submit" id="rsvpSend">ENVIAR CONFIRMACIÓN</button>
+      </form>
+      <div class="rsvp-done" id="rsvpDone" hidden>
+        <h3>¡Gracias!</h3>
+        <p id="rsvpDoneMsg">Tu confirmación fue recibida.</p>
+        <button class="text-link" type="button" id="rsvpAgain">Enviar otra respuesta</button>
+      </div>
     </div>
     <svg class="butterfly r" aria-hidden="true"><use href="#butterfly"/></svg>
     <img class="rose r2 flores" src="img/flores.webp" width="720" height="720" alt="" loading="lazy" decoding="async">
@@ -799,6 +843,9 @@ const CONFIG = {
   mapa: "",
   // Música de fondo (opcional): pon un archivo, p. ej. "cancion.mp3", junto a este HTML.
   musica: "",
+  // URL de la aplicación web de Google Apps Script (ver google-sheets/INSTRUCCIONES.md).
+  // Si está vacía, la confirmación se hace por WhatsApp.
+  hoja: "",
   fecha: "2026-12-19T15:00:00-05:00"
 };
 /* ========================================================= */
@@ -964,8 +1011,41 @@ function links(){
   $("#rsvpBtn").href=wa(msg);
   $("#mapBtn").href=CONFIG.mapa||"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Shumag Chic, Jr. Shupuy, Cochahuain");
   $("#addCal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("15 años de Ariana Yadira")+"&dates=20261219T200000Z/20261220T050000Z&details="+encodeURIComponent("Recepción en Shumag Chic. Jr. Shupuy, barrio de Cochahuain (a espaldas de La Cantera).")+"&location="+encodeURIComponent("Shumag Chic, Jr. Shupuy, Cochahuain");
-  $("#wishForm").addEventListener("submit",e=>{e.preventDefault();const n=$("#wName").value.trim(),m=$("#wMsg").value.trim();if(!n||!m)return;
+  $("#wishForm").addEventListener("submit",async e=>{e.preventDefault();const n=$("#wName").value.trim(),m=$("#wMsg").value.trim();if(!n||!m)return;
+    if(CONFIG.hoja){const ok=await sendSheet({tipo:"deseo",nombre:n,mensaje:m});if(ok){toast("¡Gracias por tu deseo! 💚");e.target.reset()}else toast("No se pudo enviar. Revisa tu conexión.");return}
     window.open(wa(`💌 Deseo para Ariana Yadira\nDe: ${n}\n\n${m}`),"_blank","noopener");toast("¡Gracias por tu deseo! 💚");e.target.reset()});
+  if(CONFIG.hoja){const h=document.querySelector(".wish .hint");if(h)h.textContent="Tu mensaje le llegará a Ariana 💚";setupRsvp(invitado,pases,msg)}
+}
+/* ---------- confirmación guardada en Google Sheets ---------- */
+async function sendSheet(data){
+  try{await fetch(CONFIG.hoja,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});return true}
+  catch(err){return false}
+}
+function setupRsvp(invitado,pases,waMsg){
+  const f=$("#rsvpForm"),done=$("#rsvpDone"),btn=$("#rsvpBtn");
+  btn.hidden=true;f.hidden=false;
+  const max=Math.max(1,Math.min(20,parseInt(pases,10)||10)),sel=$("#rPeople");
+  for(let i=1;i<=max;i++){const o=document.createElement("option");o.value=i;o.textContent=i+(i===1?" persona":" personas");sel.appendChild(o)}
+  sel.value=String(parseInt(pases,10)?max:1);
+  if(invitado)$("#rName").value=invitado;
+  const sync=()=>{$("#peopleRow").hidden=f.asiste.value!=="si"};
+  f.querySelectorAll('input[name=asiste]').forEach(r=>r.addEventListener("change",sync));sync();
+  let sent=null;try{sent=JSON.parse(localStorage.getItem("rsvp-enviado")||"null")}catch(e){}
+  const showDone=d=>{f.hidden=true;done.hidden=false;$("#rsvpDoneMsg").textContent=d.asiste?`Te esperamos con mucha ilusión${d.personas>1?` (${d.personas} personas)`:""} 👑`:"Lamentamos que no puedas acompañarnos. ¡Gracias por avisar! 💚"};
+  if(sent)showDone(sent);
+  $("#rsvpAgain").addEventListener("click",()=>{done.hidden=true;f.hidden=false});
+  f.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const nombre=$("#rName").value.trim();if(!nombre){$("#rName").focus();toast("Escribe tu nombre, por favor");return}
+    const asiste=f.asiste.value==="si";
+    const data={tipo:"confirmacion",invitado,pases,nombre,asiste,personas:asiste?+sel.value:0,telefono:$("#rPhone").value.trim(),mensaje:$("#rMsg").value.trim()};
+    const b=$("#rsvpSend");b.disabled=true;b.textContent="ENVIANDO…";
+    const ok=await sendSheet(data);
+    b.disabled=false;b.textContent="ENVIAR CONFIRMACIÓN";
+    if(!ok){toast("No se pudo enviar. Revisa tu conexión o confirma por WhatsApp.");btn.hidden=false;btn.href=wa(waMsg);return}
+    try{localStorage.setItem("rsvp-enviado",JSON.stringify({asiste,personas:data.personas}))}catch(e){}
+    showDone(data);toast("¡Confirmación enviada! 💚");
+  });
 }
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2800)}
 

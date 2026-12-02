@@ -42,6 +42,12 @@ li .who small{color:var(--soft)}
 li button,li a{border:1px solid var(--gold);background:#fff;color:var(--gold-d);border-radius:20px;padding:7px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none;white-space:nowrap}
 li a.wa{border-color:#1fa855;color:#1a8a46}
 .empty{color:var(--soft);font-size:.95rem;text-align:center;margin:4px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center}
+.stats[hidden],#sheetBox[hidden],#noSheet[hidden]{display:none}
+.stats div{background:#fff;border:1px solid #eadfbf;border-radius:10px;padding:10px 4px}
+.stats b{display:block;font-family:'Cinzel',serif;font-size:1.5rem;color:#3a5733}
+.stats small{color:var(--soft);font-size:.8rem}
+.btn:disabled{opacity:.6;cursor:wait}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;transition:.3s;background:#24402f;color:#fff;padding:10px 18px;border-radius:24px;font-size:.95rem;box-shadow:0 0 0 1px var(--gold)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -81,6 +87,21 @@ li a.wa{border-color:#1fa855;color:#1a8a46}
     </div>
   </section>
 
+  <section class="card" id="excel">
+    <h2>CONFIRMACIONES EN EXCEL</h2>
+    <p class="hint" id="noSheet" style="font-size:.95rem">Primero conecta la hoja de Google (ver <b>google-sheets/INSTRUCCIONES.md</b>).</p>
+    <div id="sheetBox">
+      <label for="key">Clave</label>
+      <input id="key" type="password" autocomplete="current-password" placeholder="La clave que pusiste en el código">
+      <div class="stats" id="stats" hidden>
+        <div><b id="stYes">0</b><small>confirmaron</small></div>
+        <div><b id="stPeople">0</b><small>personas</small></div>
+        <div><b id="stNo">0</b><small>no asisten</small></div>
+      </div>
+      <button class="btn" id="dl" type="button">DESCARGAR EXCEL</button>
+    </div>
+  </section>
+
   <section class="card">
     <h2>ENLACES CREADOS</h2>
     <ul id="list"></ul>
@@ -89,7 +110,10 @@ li a.wa{border-color:#1fa855;color:#1a8a46}
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
+// Pega aquí la misma URL de la aplicación web de Apps Script que pusiste en la invitación (CONFIG.hoja).
+const HOJA = "";
 const BASE = "https://pr-daniel.github.io/15-ariana-yadira/";
 const DEFAULT_MSG = "✨ ¡Hola, {nombre}! ✨\nCon mucha alegría te invito a celebrar mis 15 años 👑💚\n📅 Sábado 19 de diciembre · 3:00 p. m.\n🎟️ Pase para {pases} persona(s)\n\nAbre tu invitación aquí:";
 const $ = s => document.querySelector(s);
@@ -134,6 +158,36 @@ function render(){
   });
 }
 render();
+
+/* ---------- Excel ---------- */
+$("#noSheet").hidden = !!HOJA; $("#sheetBox").hidden = !HOJA;
+$("#key").value = store.get("clave", "");
+$("#dl").addEventListener("click", async () => {
+  const clave = $("#key").value.trim(); if (!clave) { $("#key").focus(); toast("Escribe la clave"); return; }
+  const b = $("#dl"); b.disabled = true; b.textContent = "DESCARGANDO…";
+  try {
+    const r = await fetch(HOJA + "?clave=" + encodeURIComponent(clave));
+    const j = await r.json();
+    if (!j.ok) { toast(j.error === "clave" ? "Clave incorrecta" : "No se pudo leer la hoja"); return; }
+    store.set("clave", clave);
+    const conf = j.data["Confirmaciones"] || [[]], des = j.data["Deseos"] || [[]];
+    const rows = conf.slice(1);
+    const yes = rows.filter(r => r[4] === "Sí"), no = rows.filter(r => r[4] === "No");
+    const people = yes.reduce((a, r) => a + (parseInt(r[5], 10) || 0), 0);
+    $("#stYes").textContent = yes.length; $("#stPeople").textContent = people; $("#stNo").textContent = no.length; $("#stats").hidden = false;
+    const wb = XLSX.utils.book_new();
+    const resumen = [["15 años de Ariana Yadira · Resumen", ""], ["Generado", new Date().toLocaleString("es-PE")], [], ["Confirmaron que asisten", yes.length], ["Total de personas", people], ["No asisten", no.length], ["Respuestas totales", rows.length], ["Invitaciones creadas en este dispositivo", list.length], ["Pases asignados (este dispositivo)", list.reduce((a, g) => a + (+g.passes || 0), 0)]];
+    const add = (name, aoa, widths) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws["!cols"] = widths.map(w => ({ wch: w })); if (aoa.length > 1) ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: aoa[0].length - 1 } }) }; XLSX.utils.book_append_sheet(wb, ws, name); };
+    add("Resumen", resumen, [42, 22]);
+    add("Confirmaciones", conf, [18, 26, 10, 26, 10, 10, 16, 40]);
+    add("Deseos", des, [18, 26, 60]);
+    const sent = [["Invitado", "Pases", "Enlace"]].concat(list.map(g => [g.name, +g.passes, makeLink(g.name, g.passes)]));
+    add("Invitaciones", sent, [30, 8, 70]);
+    XLSX.writeFile(wb, "Confirmaciones-Ariana-Yadira.xlsx");
+    toast("Excel descargado ✔");
+  } catch (err) { toast("Sin conexión con la hoja. Revisa la URL."); }
+  finally { b.disabled = false; b.textContent = "DESCARGAR EXCEL"; }
+});
 
 $("#f").addEventListener("submit", e => {
   e.preventDefault();
