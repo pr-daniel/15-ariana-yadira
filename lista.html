@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -68,12 +68,7 @@ td small{display:block;color:var(--soft);font-size:.82rem}
     <p>Lista de confirmaciones</p>
   </header>
 
-  <section class="card" id="setup" hidden>
-    <h2>FALTA CONECTAR LA HOJA</h2>
-    <p>Esta lista se llenará cuando la invitación esté conectada a la hoja de Google. Sigue la guía <b>google-sheets/INSTRUCCIONES.md</b> y pásale a Claude la URL que termina en <b>/exec</b>.</p>
-  </section>
-
-  <section class="card" id="login" hidden>
+<section class="card" id="login" hidden>
     <h2>ACCESO</h2>
     <form id="loginForm">
       <label for="key">Clave</label>
@@ -127,7 +122,7 @@ td small{display:block;color:var(--soft);font-size:.82rem}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 // La misma URL de Apps Script que usa la invitación (CONFIG.hoja).
-const HOJA = "";
+const PARTICIPANTES = "data/participantes.json";
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -151,17 +146,20 @@ function parse(raw){
 async function load(showToast){
   const b = $("#refresh"); b.disabled = true;
   try {
-    const r = await fetch(HOJA + "?clave=" + encodeURIComponent(clave) + "&t=" + Date.now());
-    const j = await r.json();
-    if (!j.ok) {
-      if (j.error === "clave") { toast("Clave incorrecta"); logout(); return false; }
-      toast("No se pudo leer la hoja"); return false;
-    }
-    data = parse(j.data); render();
+    const r = await fetch(PARTICIPANTES + "?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("No se pudo leer participantes.json");
+    const raw = await r.json();
+    const conf = (raw.confirmaciones || []).slice().reverse().map(c => ({
+      fecha: c.fecha || "", invitado: c.invitado || "", pases: c.pases || "",
+      nombre: c.nombre || "", asiste: Boolean(c.asiste), personas: Number(c.personas) || 0,
+      telefono: c.telefono || "", mensaje: c.mensaje || ""
+    }));
+    const deseos = (raw.deseos || []).slice().reverse().map(d => ({ fecha: d.fecha || "", nombre: d.nombre || "", mensaje: d.mensaje || "" }));
+    data = { conf, deseos, raw }; render();
     $("#updated").textContent = "Actualizado: " + new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }) + " · se actualiza cada minuto";
     if (showToast) toast("Lista actualizada");
     return true;
-  } catch (e) { toast("Sin conexión con la hoja"); return false; }
+  } catch (e) { toast("No se pudo cargar participantes.json"); return false; }
   finally { b.disabled = false; }
 }
 
@@ -257,8 +255,8 @@ function toXlsx(){
     XLSX.utils.book_append_sheet(wb, ws, name);
   };
   add("Resumen", [["15 años de Ariana Yadira", ""], ["Generado", new Date().toLocaleString("es-PE")], [], ["Confirmaron que asisten", yes.length], ["Total de personas", yes.reduce((a, c) => a + c.personas, 0)], ["No asisten", no.length], ["Deseos recibidos", deseos.length]], [32, 22]);
-  add("Confirmaciones", raw["Confirmaciones"] || [[]], [18, 26, 10, 26, 10, 10, 16, 40]);
-  add("Deseos", raw["Deseos"] || [[]], [18, 26, 60]);
+  add("Confirmaciones", [["Fecha", "Invitado", "Pases", "Nombre", "Asiste", "Personas", "Teléfono", "Mensaje"], ...raw.confirmaciones.map(c => [c.fecha, c.invitado, c.pases, c.nombre, c.asiste ? "Sí" : "No", c.personas, c.telefono, c.mensaje])], [18, 26, 10, 26, 10, 10, 16, 40]);
+  add("Deseos", [["Fecha", "Nombre", "Mensaje"], ...raw.deseos.map(d => [d.fecha, d.nombre, d.mensaje])], [18, 26, 60]);
   XLSX.writeFile(wb, "Confirmaciones-Ariana-Yadira.xlsx");
 }
 
@@ -272,19 +270,20 @@ async function enter(k){
   clearInterval(timer); timer = setInterval(() => load(false), 60000);
 }
 
-if (!HOJA) { $("#setup").hidden = false; }
-else {
-  $("#login").hidden = false;
-  const saved = store.get("clave", ""); if (saved) enter(saved);
-  $("#loginForm").addEventListener("submit", e => { e.preventDefault(); const k = $("#key").value.trim(); if (k) enter(k); });
-  $("#refresh").addEventListener("click", () => load(true));
-  $("#txt").addEventListener("click", () => { download("Confirmaciones-Ariana-Yadira.txt", toTxt()); toast("TXT descargado ✔"); });
-  $("#xlsx").addEventListener("click", () => { toXlsx(); toast("Excel descargado ✔"); });
-  $("#q").addEventListener("input", render);
-  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
-    filter = b.dataset.f; document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x === b)); render();
-  }));
-}
-</script>
+$("#login").hidden = true;
+$("#app").hidden = false;
+$("#refresh").addEventListener("click", () => load(true));
+$("#txt").addEventListener("click", () => { download("Confirmaciones-Ariana-Yadira.txt", toTxt()); toast("TXT descargado ✔"); });
+$("#xlsx").addEventListener("click", () => { toXlsx(); toast("Excel descargado ✔"); });
+$("#q").addEventListener("input", () => data && render());
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.f;
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  if (data) render();
+}));
+load(false);
+timer = setInterval(() => load(false), 60000);</script>
 </body>
 </html>
+
+
