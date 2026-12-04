@@ -1,7 +1,18 @@
 {
   "version": 1,
-  "actualizado": "2026-12-04T18:19:31.457Z",
-  "confirmaciones": [],
+  "actualizado": "2026-12-04T18:21:15.098Z",
+  "confirmaciones": [
+    {
+      "fecha": "2026-12-04T18:21:15.098Z",
+      "invitado": "",
+      "pases": "",
+      "nombre": "Kelvin Daniel Tarazona",
+      "asiste": true,
+      "personas": 2,
+      "telefono": "928469953",
+      "mensaje": "Espero sea un gran día"
+    }
+  ],
   "deseos": [
     {
       "fecha": "2026-12-04T18:19:31.457Z",
