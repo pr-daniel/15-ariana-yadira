@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -846,6 +846,8 @@ const CONFIG = {
   // URL de la aplicación web de Google Apps Script (ver google-sheets/INSTRUCCIONES.md).
   // Si está vacía, la confirmación se hace por WhatsApp.
   hoja: "",
+  // Endpoint del servidor de recepción expuesto por Cloudflare Tunnel.
+  receptor: "https://rugs-calculated-casey-estimation.trycloudflare.com/rsvp",
   fecha: "2026-12-19T15:00:00-05:00"
 };
 /* ========================================================= */
@@ -1012,13 +1014,13 @@ function links(){
   $("#mapBtn").href=CONFIG.mapa||"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Shumag Chic, Jr. Shupuy, Cochahuain");
   $("#addCal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("15 años de Ariana Yadira")+"&dates=20261219T200000Z/20261220T050000Z&details="+encodeURIComponent("Recepción en Shumag Chic. Jr. Shupuy, barrio de Cochahuain (a espaldas de La Cantera).")+"&location="+encodeURIComponent("Shumag Chic, Jr. Shupuy, Cochahuain");
   $("#wishForm").addEventListener("submit",async e=>{e.preventDefault();const n=$("#wName").value.trim(),m=$("#wMsg").value.trim();if(!n||!m)return;
-    if(CONFIG.hoja){const ok=await sendSheet({tipo:"deseo",nombre:n,mensaje:m});if(ok){toast("¡Gracias por tu deseo! 💚");e.target.reset()}else toast("No se pudo enviar. Revisa tu conexión.");return}
+    if(CONFIG.receptor){const ok=await sendSheet({tipo:"deseo",nombre:n,mensaje:m});if(ok){toast("¡Gracias por tu deseo! 💚");e.target.reset()}else toast("No se pudo enviar. Revisa tu conexión.");return}
     window.open(wa(`💌 Deseo para Ariana Yadira\nDe: ${n}\n\n${m}`),"_blank","noopener");toast("¡Gracias por tu deseo! 💚");e.target.reset()});
-  if(CONFIG.hoja){const h=document.querySelector(".wish .hint");if(h)h.textContent="Tu mensaje le llegará a Ariana 💚";setupRsvp(invitado,pases,msg)}
+  if(CONFIG.receptor){const h=document.querySelector(".wish .hint");if(h)h.textContent="Tu mensaje le llegará a Ariana 💚";setupRsvp(invitado,pases,msg)}
 }
-/* ---------- confirmación guardada en Google Sheets ---------- */
+/* ---------- envío de confirmaciones y deseos al servidor ---------- */
 async function sendSheet(data){
-  try{await fetch(CONFIG.hoja,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});return true}
+  try{const r=await fetch(CONFIG.receptor,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json();return r.ok&&j.ok===true}
   catch(err){return false}
 }
 function setupRsvp(invitado,pases,waMsg){
@@ -1042,7 +1044,7 @@ function setupRsvp(invitado,pases,waMsg){
     const b=$("#rsvpSend");b.disabled=true;b.textContent="ENVIANDO…";
     const ok=await sendSheet(data);
     b.disabled=false;b.textContent="ENVIAR CONFIRMACIÓN";
-    if(!ok){toast("No se pudo enviar. Revisa tu conexión o confirma por WhatsApp.");btn.hidden=false;btn.href=wa(waMsg);return}
+    if(!ok){toast("No se pudo guardar. Intenta nuevamente o confirma por WhatsApp.");btn.hidden=false;btn.href=wa(waMsg);return}
     try{localStorage.setItem("rsvp-enviado",JSON.stringify({asiste,personas:data.personas}))}catch(e){}
     showDone(data);toast("¡Confirmación enviada! 💚");
   });
@@ -1104,3 +1106,8 @@ byeScene();calendar();countdown();links();setupMusic();envelope();reveal();
 </script>
 </body>
 </html>
+
+
+
+
+
