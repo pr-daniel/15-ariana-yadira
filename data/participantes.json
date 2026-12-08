@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-08T04:54:42.084Z",
+  "actualizado": "2026-12-08T12:06:25.925Z",
   "confirmaciones": [
     {
       "fecha": "2026-12-04T18:21:15.098Z",
@@ -39,6 +39,16 @@
       "nombre": "Taty",
       "asiste": true,
       "personas": 1,
+      "telefono": "",
+      "mensaje": ""
+    },
+    {
+      "fecha": "2026-12-08T12:06:25.925Z",
+      "invitado": "",
+      "pases": "",
+      "nombre": "Yanett",
+      "asiste": true,
+      "personas": 3,
       "telefono": "",
       "mensaje": ""
     }
