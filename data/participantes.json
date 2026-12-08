@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-04T18:21:15.098Z",
+  "actualizado": "2026-12-08T01:47:02.623Z",
   "confirmaciones": [
     {
       "fecha": "2026-12-04T18:21:15.098Z",
@@ -11,6 +11,16 @@
       "personas": 2,
       "telefono": "928469953",
       "mensaje": "Espero sea un gran día"
+    },
+    {
+      "fecha": "2026-12-08T01:47:02.623Z",
+      "invitado": "",
+      "pases": "",
+      "nombre": "Kevin",
+      "asiste": true,
+      "personas": 1,
+      "telefono": "54646464",
+      "mensaje": "Shdjj"
     }
   ],
   "deseos": [
