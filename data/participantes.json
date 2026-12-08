@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-08T01:59:46.838Z",
+  "actualizado": "2026-12-08T04:54:42.084Z",
   "confirmaciones": [
     {
       "fecha": "2026-12-04T18:21:15.098Z",
@@ -30,6 +30,16 @@
       "asiste": true,
       "personas": 1,
       "telefono": "995636914",
+      "mensaje": ""
+    },
+    {
+      "fecha": "2026-12-08T04:54:42.084Z",
+      "invitado": "",
+      "pases": "",
+      "nombre": "Taty",
+      "asiste": true,
+      "personas": 1,
+      "telefono": "",
       "mensaje": ""
     }
   ],
